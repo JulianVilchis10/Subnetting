@@ -73,6 +73,11 @@ def get_class(first_octet):
     else:
         return "Desconocida"
 
+def get_broadcast(network_id, cidr):
+    mask = (0xFFFFFFFF << (32 - cidr)) & 0xFFFFFFFF
+    broadcast = network_id | (~mask & 0xFFFFFFFF)
+    return broadcast
+
 def main():
     clear()
     print(C + B + BANNER + X)
@@ -91,8 +96,18 @@ def main():
 
     o = [int(x) for x in oct_str]
     ip = (o[0] << 24 | o[1] << 16 | o[2] << 8 | o[3])
-    print(cidr_bin(cidr))
-    print(bina(ip))
+
+
+    
+    print(f"{B}{G}╔════════════════════════════════════════════════════╗{X}")
+    print(f"{B}{G}║              REPORTE SUB-RED REALIZADO             ║")
+    print(f"{B}{G}╠════════════════════════════════════════════════════╣{X}")
+
+
+
+    #print(cidr_bin(cidr))
+    binIP = bina(ip)
+    #print(binIP)
     
     one = cidr_bin(cidr)
     two = bina(ip)
@@ -102,19 +117,31 @@ def main():
     
     
     network_id = ip_int & mask_int
-    print(network_id)
+    #print(network_id)
     res_CIDR = bina(network_id)
-    print(res_CIDR)
+    #print(res_CIDR)
     
-    print("NetworkID: " + int_to_ip(network_id))
-    print("Hosts: ", hosts(cidr))
-    print("Hosts disponibles: ", (hosts(cidr)-2))
 
     mask = (0xFFFFFFFF << (32 - cidr)) & 0xFFFFFFFF
-    print("Submask: ", int_to_ip(mask))
 
     first_octet = o[0]
-    print(get_class(first_octet))
+    
+    
+    broadcast = get_broadcast(network_id, cidr)
+    
+
+    h = str(hosts(cidr))
+    h1 = str(hosts(cidr)-2)
+
+    print(f"{G}║ {B}{C}Network ID:{X}     {int_to_ip(network_id).ljust(34)} {G}║{X}")
+    print(f"{G}║ {B}{C}Broadcast:{X}      {int_to_ip(broadcast).ljust(34)} {G}║{X}")
+    print(f"{G}║ {B}{C}Máscara:{X}        {int_to_ip(mask).ljust(34)} {G}║{X}")
+    print(f"{G}║ {B}{C}Clase:{X}          {get_class(first_octet).ljust(34)} {G}║{X}")
+    print(f"{G}║ {B}{C}Hosts:{X}          {h.ljust(34)} {G}║{X}")
+    print(f"{G}║ {B}{C}Hosts dispo:{X}    {h1.ljust(34)} {G}║{X}") 
+
+    print(f"{B}{G}╚════════════════════════════════════════════════════╝{X}")
+    
 
 
 if __name__ == "__main__":
